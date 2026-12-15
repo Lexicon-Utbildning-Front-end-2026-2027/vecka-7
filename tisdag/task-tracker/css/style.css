@@ -83,3 +83,8 @@ textarea { resize: vertical; }
     .task-header { flex-direction: column; }
     .brand { font-size: 1rem; }
 }
+
+
+.highlight {
+    color: royalblue;
+}
