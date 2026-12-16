@@ -289,9 +289,90 @@ function createTaskCard(task: Task): HTMLLIElement {
 
     taskCard.append(meta);
 
+    // Create status select
+    const statusSelect = document.createElement("select");
+
+    statusSelect.setAttribute("aria-label", `Change status for ${task.title}`);
+
+    const statuses: TaskStatus[] = [
+        "todo",
+        "in-progress",
+        "completed"
+    ];
+
+    statuses.forEach((status) => {
+        const option = document.createElement("option");
+        option.value = status;
+        option.textContent = getStatusLabel(status);
+        statusSelect.append(option);
+    });
+
+    statusSelect.value = task.status;
+
+    statusSelect.addEventListener("change", () => {
+        const newStatus = statusSelect.value;
+
+        if (
+            newStatus === "todo" ||
+            newStatus === "in-progress" ||
+            newStatus === "completed"
+        ) {
+            updateTaskStatus(task.id, newStatus);
+
+            renderApp();
+        }
+    })
+
+
+    // Create actions container
+    const actions = document.createElement("div");
+    actions.classList.add("task-actions");
+
+    // Create delete button
+    const deleteButton = document.createElement("button");
+    deleteButton.type = "button";
+    deleteButton.textContent = "Delete";
+
+    deleteButton.classList.add("button", "button-danger");
+
+    // Register event listener
+    deleteButton.addEventListener("click", () => {
+        /* console.log(task.id); */
+        removeTask(task.id);
+
+        renderApp();
+    });
+
+    // Append elements
+    actions.append(statusSelect, deleteButton);
+    taskCard.append(actions);
+
     return taskCard;
 
 }
+
+
+function getVisibleTasks(): Task[] {
+    const searchInput = document.querySelector<HTMLInputElement>("#task-search");
+
+    const statusFilter = document.querySelector<HTMLSelectElement>("#status-filter");
+
+    const query = searchInput?.value ?? "";
+    const status = statusFilter?.value ?? "all";
+
+    let visibleTasks = searchTasks(query);
+
+    if (status !== "all") {
+        visibleTasks = visibleTasks.filter((task) => task.status === status);
+    }
+
+    return visibleTasks;
+}
+
+
+// ========================================
+// Rendering
+// ========================================
 
 
 function renderTasks(taskList: Task[] = tasks): void {
@@ -337,9 +418,40 @@ function renderStatistics(): void {
 }
 
 
+function renderApp(): void {
+    renderTasks(getVisibleTasks());
+    renderStatistics();
+}
+
+// ========================================
+// Event handling
+// ========================================
+
+function initializeEvents(): void {
+    const searchInput = document.querySelector<HTMLInputElement>("#task-search");
+    const statusFilter = document.querySelector<HTMLSelectElement>("#status-filter");
+
+    if (searchInput) {
+        searchInput.disabled = false;
+
+        searchInput.addEventListener("input", renderApp);
+    }
+
+    if (statusFilter) {
+        statusFilter.disabled = false;
+
+        statusFilter.addEventListener("change", renderApp);
+    }
+}
+
+
 // ========================================
 // Application
 // ========================================
+
+
+
+
 
 const firstTask = addTask(
     "Learn TypeScript",
@@ -374,8 +486,77 @@ if (fourthTask) {
 } 
 
 
+initializeEvents();
+renderApp();
 
 
 
-renderTasks();
-renderStatistics();
+
+
+
+
+/*
+Event  -> State  -> Render
+*/
+
+
+
+/* 
+const button = document.createElement("button");
+
+button.textContent = "Delete";
+
+button.addEventListener("click", () => {
+    console.log("Delete button clicked");
+})
+ */
+
+
+
+
+
+
+/* function handleNewTaskClick(event: Event): void {
+    console.log(event.currentTarget);
+}
+
+const newTaskButton = document.querySelector<HTMLButtonElement>("#new-task-button");
+
+if (newTaskButton) {
+    newTaskButton.disabled = false;
+
+    newTaskButton.addEventListener("click", handleNewTaskClick);
+}
+
+
+
+const searchInput = document.querySelector<HTMLInputElement>("#task-search");
+
+if (searchInput) {
+    searchInput.disabled = false;
+
+    searchInput.addEventListener("change", () => {
+        console.log(searchInput.value);
+    })
+} */
+
+
+
+/*
+Klickar på en knapp
+Click -event
+removeTask()
+renderTasks()
+
+*/
+
+
+/*
+click
+input
+change
+submit
+keydown
+focus
+blur
+*/
