@@ -1,0 +1,16 @@
+{
+  "name": "demoapp",
+  "version": "0.0.1",
+  "description": "",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "hello": "echo Hello from npm",
+    "build": "tsc",
+    "start": "node dist/main.js",
+    "watch": "tsc --watch"
+  },
+  "devDependencies": {
+    "typescript": "^7.0.2"
+  }
+}
